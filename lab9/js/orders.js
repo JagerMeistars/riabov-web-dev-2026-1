@@ -217,11 +217,7 @@ document.getElementById("confirm-delete").addEventListener("click",
         }
     });
 
-loadDishes().then(async function(data) {
-    if (!data) {
-        return;
-    }
-    dishes = data;
+async function loadOrders() {
     try {
         const result = await requestOrders("GET", null);
         if (!Array.isArray(result) || result.some(function(order) {
@@ -237,5 +233,18 @@ loadDishes().then(async function(data) {
         renderOrders();
     } catch (error) {
         showNotification(error.message);
+    }
+}
+
+loadDishes().then(function(data) {
+    if (data) {
+        dishes = data;
+        loadOrders();
+    }
+});
+
+window.addEventListener("pageshow", function(event) {
+    if (event.persisted && dishes.length) {
+        loadOrders();
     }
 });

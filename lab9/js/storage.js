@@ -33,3 +33,10 @@ function saveSelectedDishes() {
         showNotification("Не удалось сохранить выбранные блюда");
     }
 }
+
+window.addEventListener("pageshow", function(event) {
+    if (event.persisted) {
+        restoreSelectedDishes();
+        updateOrder();
+    }
+});

@@ -8,7 +8,7 @@ const selectedDishes = {
 const orderForm = document.getElementById("order-form");
 orderForm.noValidate = true;
 
-function updateCheckout() {
+function updateOrder() {
     const container = document.getElementById("order-dishes");
     container.replaceChildren();
     let total = 0;
@@ -40,7 +40,7 @@ document.getElementById("order-dishes").addEventListener("click",
         });
         selectedDishes[dish.category] = null;
         saveSelectedDishes();
-        updateCheckout();
+        updateOrder();
     });
 
 orderForm.addEventListener("change", function() {
@@ -50,7 +50,7 @@ orderForm.addEventListener("change", function() {
 orderForm.addEventListener("reset", function() {
     window.setTimeout(function() {
         prepareDeliveryTime(orderForm);
-        updateCheckout();
+        updateOrder();
     }, 0);
 });
 
@@ -83,7 +83,7 @@ orderForm.addEventListener("submit", async function(event) {
             selectedDishes[category] = null;
         }
         orderForm.reset();
-        updateCheckout();
+        updateOrder();
         showNotification("Заказ успешно оформлен");
     } catch (error) {
         showNotification(error.message);
@@ -97,6 +97,6 @@ loadDishes().then(function(data) {
     if (data) {
         dishes = data;
         restoreSelectedDishes();
-        updateCheckout();
+        updateOrder();
     }
 });
