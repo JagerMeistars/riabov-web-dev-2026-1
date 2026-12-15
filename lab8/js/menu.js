@@ -38,7 +38,6 @@ function renderDishes() {
     }
 }
 
-
 for (const button of document.querySelectorAll(".filters button")) {
     button.addEventListener("click", function() {
         const section = button.closest(".menu-section");

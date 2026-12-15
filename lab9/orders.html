@@ -56,6 +56,10 @@
             <button type="button" class="dialog-close"
                 data-close="details-dialog" aria-label="Закрыть">×</button>
             <h2 id="details-title">Просмотр заказа</h2>
+            <p class="order-date">
+                Дата оформления <span id="details-created"></span>
+            </p>
+            <h3>Доставка</h3>
             <dl id="details-content"></dl>
             <h3>Комментарий</h3>
             <p id="details-comment"></p>
@@ -71,7 +75,10 @@
             <button type="button" class="dialog-close"
                 data-close="edit-dialog" aria-label="Закрыть">×</button>
             <h2 id="edit-title">Редактирование заказа</h2>
-            <p>Дата оформления: <span id="edit-created"></span></p>
+            <p class="order-date">
+                Дата оформления <span id="edit-created"></span>
+            </p>
+            <h3>Доставка</h3>
             <form id="edit-order-form" method="post">
                 <div class="form-field">
                     <label for="edit-full_name">Имя получателя</label>
@@ -82,16 +89,6 @@
                     <label for="edit-delivery_address">Адрес доставки</label>
                     <input id="edit-delivery_address" name="delivery_address"
                         type="text" required>
-                </div>
-                <div class="form-field">
-                    <label for="edit-phone">Телефон</label>
-                    <input id="edit-phone" name="phone"
-                        type="tel" required>
-                </div>
-                <div class="form-field">
-                    <label for="edit-email">Email</label>
-                    <input id="edit-email" name="email"
-                        type="email" required>
                 </div>
                 <fieldset>
                     <legend>Тип доставки</legend>
@@ -108,9 +105,18 @@
                     <label for="edit-delivery-time">Время доставки</label>
                     <input id="edit-delivery-time" name="delivery_time"
                         type="time" min="07:00" max="23:00" step="300">
-                    <small>Доставка с 7:00 до 23:00, шаг 5 минут.</small>
                 </div>
                 <div class="form-field">
+                    <label for="edit-phone">Телефон</label>
+                    <input id="edit-phone" name="phone"
+                        type="tel" required>
+                </div>
+                <div class="form-field">
+                    <label for="edit-email">Email</label>
+                    <input id="edit-email" name="email"
+                        type="email" required>
+                </div>
+                <div class="form-field comment">
                     <label for="edit-comment">Комментарий</label>
                     <textarea id="edit-comment" name="comment" rows="3"></textarea>
                 </div>

@@ -1,6 +1,6 @@
-// Адрес эмулятора из СДО; пустая строка означает текущий сервер.
+// Пустой адрес означает, что сайт и API работают на одном сервере.
 const API_URL = "";
-const API_KEY = "";
+const API_KEY = "demo"; // Тестовый идентификатор для эмулятора
 let dishes = [];
 
 async function loadDishes() {
@@ -13,31 +13,21 @@ async function loadDishes() {
         if (!Array.isArray(data)) {
             throw new Error("Некорректный ответ сервера");
         }
+        const categories = ["soup", "main", "salad", "drink", "dessert"];
         for (const dish of data) {
-            if (!dish || !Number.isInteger(dish.id) ||
-                typeof dish.name !== "string" ||
-                typeof dish.keyword !== "string" ||
-                typeof dish.image !== "string" ||
-                typeof dish.count !== "string" ||
-                typeof dish.kind !== "string" ||
-                !Number.isFinite(dish.price) || dish.price < 0) {
-                throw new Error("Некорректные данные блюда");
-            }
             if (dish.category === "main-course") {
                 dish.category = "main";
             }
             if (dish.category === "beverages") {
                 dish.category = "drink";
             }
-            if (!["soup", "main", "salad", "drink", "dessert"].includes(
-                dish.category)) {
-                throw new Error("Неизвестная категория блюда");
+            if (!Number.isInteger(dish.id) ||
+                !categories.includes(dish.category) ||
+                !dish.keyword || !dish.name || !dish.image ||
+                !dish.kind || !dish.count || !Number.isFinite(dish.price)) {
+                throw new Error("Ошибка в данных блюда");
             }
-            const image = new URL(dish.image,
-                API_URL || window.location.origin);
-            if (image.protocol !== "http:" && image.protocol !== "https:") {
-                throw new Error("Некорректный адрес изображения");
-            }
+            const image = new URL(dish.image, API_URL || location.origin);
             dish.image = image.href;
         }
         return data;
@@ -48,9 +38,6 @@ async function loadDishes() {
 }
 
 async function requestOrders(method, id, data) {
-    if (!API_KEY) {
-        throw new Error("Сервис заказов пока не настроен");
-    }
     let url = API_URL + "/labs/api/orders";
     if (id !== null) {
         url += "/" + id;
@@ -74,6 +61,9 @@ async function requestOrders(method, id, data) {
     }
     if (!response.ok || result.error) {
         throw new Error(result.error || "Не удалось выполнить запрос");
+    }
+    if (method === "POST" && !Number.isInteger(result.id)) {
+        throw new Error("Сервер не подтвердил создание заказа");
     }
     return result;
 }

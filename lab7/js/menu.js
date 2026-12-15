@@ -27,11 +27,9 @@ function renderDishes() {
         const section = document.querySelector(sectionSelector);
         const filter = section.querySelector(".filters .active");
         card.hidden = filter !== null && filter.dataset.kind !== dish.kind;
-        const selector = `[data-category="${dish.category}"] .dishes`;
-        document.querySelector(selector).append(card);
+        section.querySelector(".dishes").append(card);
     }
 }
-
 
 for (const button of document.querySelectorAll(".filters button")) {
     button.addEventListener("click", function() {

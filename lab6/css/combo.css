@@ -1,4 +1,10 @@
+.combo-section {
+    margin-bottom: 28px;
+}
+
 .combo-section > h2 {
+    margin: 20px 0 40px;
+    font-size: 24px;
     text-align: center;
 }
 
@@ -12,7 +18,7 @@
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    gap: 10px;
+    gap: 16px;
 }
 
 .combo-dish {
@@ -24,8 +30,8 @@
 }
 
 .combo-dish img {
-    width: 64px;
-    height: 64px;
+    max-width: 100%;
+    height: auto;
     object-fit: contain;
 }
 
@@ -34,25 +40,28 @@
 }
 
 .combo-dish p {
-    margin: 8px 0 0;
+    margin: 0;
 }
 
 .combo-dish .dessert-note {
     font-size: 12px;
+    font-style: italic;
 }
 
 .notification {
     position: fixed;
     inset: 0;
     margin: auto;
-    width: 460px;
+    width: 400px;
     max-width: calc(100% - 32px);
-    padding: 36px;
+    padding: 28px;
     border: 1px solid black;
     background-color: white;
     color: black;
     text-align: center;
     font: inherit;
+    font-size: 16px;
+    line-height: 1.3;
 }
 
 .notification::backdrop {
@@ -61,7 +70,7 @@
 
 .notification button {
     margin-top: 16px;
-    padding: 12px 36px;
+    padding: 8px 36px;
     border: 1px solid black;
     border-radius: 8px;
     background-color: white;
@@ -73,6 +82,12 @@
 .notification button:hover {
     background-color: black;
     color: white;
+}
+
+@media (max-width: 1000px) {
+    .combo {
+        gap: 6px;
+    }
 }
 
 @media (max-width: 800px) {

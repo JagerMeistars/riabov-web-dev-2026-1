@@ -1,24 +1,27 @@
 .order-section > h2 {
-    margin-bottom: 36px;
+    margin-bottom: 40px;
     text-align: center;
+    font-size: 24px;
 }
 
 .order-form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 80px;
-    max-width: 900px;
+    gap: 50px;
+    max-width: 712px;
+    font-size: 16px;
+    line-height: 1.3;
     margin: 0 auto;
 }
 
 .order-form h3 {
-    margin: 0 0 28px;
-    font-size: 22px;
-    font-weight: 500;
+    margin: 0 0 24px;
+    font-size: 19px;
+    font-weight: 400;
 }
 
 .form-field {
-    margin-bottom: 18px;
+    margin-bottom: 15px;
 }
 
 .form-field label {
@@ -27,30 +30,38 @@
 }
 
 .form-field input,
-.form-field select,
 .form-field textarea {
-    width: 100%;
-    padding: 9px;
+    display: block;
+    width: 250px;
+    max-width: 100%;
+    height: 35px;
+    padding: 5px;
     border: 1px solid gray;
     border-radius: 0;
     background-color: white;
-    font: inherit;
+    font-family: inherit;
+    font-size: 14px;
 }
 
 .form-field textarea {
-    min-height: 150px;
+    height: 100px;
     resize: vertical;
+}
+
+.order-form input[type="checkbox"],
+.order-form input[type="radio"] {
+    margin: 0;
 }
 
 .subscribe {
     display: flex;
     align-items: baseline;
     gap: 5px;
-    margin: 0 0 18px;
+    margin: 0 0 15px;
 }
 
 .order-form fieldset {
-    margin: 0 0 18px;
+    margin: 0 0 15px;
     padding: 0;
     border: 0;
 }
@@ -63,21 +74,24 @@
 .form-note {
     display: block;
     margin-top: 4px;
-    font-size: 16px;
+    font-size: 14px;
     font-style: italic;
 }
 
 .form-buttons {
     display: flex;
-    gap: 10px;
+    width: 250px;
+    max-width: 100%;
+    gap: 5px;
 }
 
 .form-buttons button {
     flex: 1;
-    padding: 8px;
+    height: 30px;
     border: 1px solid black;
     background-color: white;
-    font: inherit;
+    font-family: inherit;
+    font-size: 14px;
     cursor: pointer;
 }
 
@@ -86,7 +100,7 @@
 }
 
 .chosen-category {
-    margin-bottom: 24px;
+    margin-bottom: 20px;
 }
 
 .chosen-category h4,
@@ -112,5 +126,12 @@
 @media (max-width: 600px) {
     .order-form {
         grid-template-columns: 1fr;
+        max-width: 332px;
+    }
+
+    .form-field input,
+    .form-field textarea,
+    .form-buttons {
+        width: 100%;
     }
 }

@@ -66,12 +66,11 @@ orderForm.addEventListener("submit", async function(event) {
         return;
     }
     const data = Object.fromEntries(new FormData(orderForm));
-    for (const field of ["soup_id", "main_course_id", "salad_id",
-        "drink_id", "dessert_id"]) {
-        if (data[field]) {
-            data[field] = Number(data[field]);
+    for (const field of orderForm.querySelectorAll('input[type="hidden"]')) {
+        if (field.value) {
+            data[field.name] = Number(field.value);
         } else {
-            delete data[field];
+            delete data[field.name];
         }
     }
     data.subscribe = orderForm.elements.subscribe.checked ? 1 : 0;

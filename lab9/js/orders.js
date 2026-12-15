@@ -6,6 +6,21 @@ const editFields = ["full_name", "email", "phone", "delivery_address",
 const editForm = document.getElementById("edit-order-form");
 editForm.noValidate = true;
 
+const categoryNames = {
+    soup: "Суп",
+    main: "Основное блюдо",
+    salad: "Салат/стартер",
+    drink: "Напиток",
+    dessert: "Десерт"
+};
+
+function formatDate(date) {
+    return new Date(date).toLocaleString("ru-RU", {
+        dateStyle: "short",
+        timeStyle: "short"
+    });
+}
+
 function getOrderDishes(order) {
     const result = [];
     for (const field of orderFields) {
@@ -30,7 +45,10 @@ function showComposition(order, container) {
     let total = 0;
     for (const dish of getOrderDishes(order)) {
         const paragraph = document.createElement("p");
-        paragraph.textContent = `${dish.name} (${dish.price} ₽)`;
+        paragraph.className = "order-dish";
+        const name = document.createElement("span");
+        name.textContent = `${dish.name} (${dish.price} ₽)`;
+        paragraph.append(categoryNames[dish.category], name);
         container.append(paragraph);
         total += dish.price;
     }
@@ -58,8 +76,7 @@ function renderOrders() {
             total += dish.price;
         }
         const row = document.createElement("tr");
-        const values = [index + 1,
-            new Date(order.created_at).toLocaleString("ru-RU"),
+        const values = [index + 1, formatDate(order.created_at),
             names.join(", "), `${total} ₽`, getDeliveryText(order)];
         for (const value of values) {
             const cell = document.createElement("td");
@@ -85,8 +102,9 @@ function renderOrders() {
 function showDetails(order) {
     const container = document.getElementById("details-content");
     container.replaceChildren();
+    document.getElementById("details-created").textContent =
+        formatDate(order.created_at);
     const fields = {
-        "Дата оформления": new Date(order.created_at).toLocaleString("ru-RU"),
         "Имя получателя": order.full_name,
         "Адрес доставки": order.delivery_address,
         "Время доставки": getDeliveryText(order),
@@ -113,7 +131,7 @@ function showEdit(order) {
     editForm.elements.delivery_time.value = order.delivery_time
         ? order.delivery_time.slice(0, 5) : "";
     document.getElementById("edit-created").textContent =
-        new Date(order.created_at).toLocaleString("ru-RU");
+        formatDate(order.created_at);
     showComposition(order, document.getElementById("edit-composition"));
     prepareDeliveryTime(editForm);
     const dialog = document.getElementById("edit-dialog");
