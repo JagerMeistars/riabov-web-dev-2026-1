@@ -3,39 +3,47 @@ function renderDishes() {
         return first.name.localeCompare(second.name, "ru");
     });
 
-    for (const dish of dishes) {
-        const card = document.createElement("div");
-        card.className = "dish";
-        card.dataset.dish = dish.keyword;
-        card.innerHTML = `
-            <img src="${dish.image}" alt="${dish.name}">
-            <p class="dish-price">${dish.price} ₽</p>
-            <p class="dish-name">${dish.name}</p>
-            <p class="dish-count">${dish.count}</p>
-            <button type="button">Добавить</button>
-        `;
-        const selector = `[data-category="${dish.category}"] .dishes`;
-        document.querySelector(selector).append(card);
-    }
+    dishes.forEach(function(dish) {
+        const section = document.querySelector(
+            `[data-category="${dish.category}"]`);
+        const container = section.querySelector(".dishes");
+        container.insertAdjacentHTML("beforeend", `
+            <div class="dish" data-dish="${dish.keyword}">
+                <img src="${dish.image}" alt="${dish.name}">
+                <p class="dish-price">${dish.price} ₽</p>
+                <p class="dish-name">${dish.name}</p>
+                <p class="dish-count">${dish.count}</p>
+                <button type="button">Добавить</button>
+            </div>
+        `);
+    });
+}
+
+function getDish(card) {
+    return dishes.find(function(dish) {
+        return dish.keyword === card.dataset.dish;
+    });
 }
 
 renderDishes();
 
-for (const button of document.querySelectorAll(".filters button")) {
-    button.addEventListener("click", function() {
-        const section = button.closest(".menu-section");
-        const wasActive = button.classList.contains("active");
-        for (const filter of section.querySelectorAll(".filters button")) {
-            filter.classList.remove("active");
-        }
-        if (!wasActive) {
-            button.classList.add("active");
-        }
-        for (const card of section.querySelectorAll(".dish")) {
-            const dish = dishes.find(function(item) {
-                return item.keyword === card.dataset.dish;
+document.querySelectorAll(".menu-section").forEach(function(section) {
+    const buttons = section.querySelectorAll(".filters button");
+    buttons.forEach(function(button) {
+        button.addEventListener("click", function() {
+            const active = section.querySelector(".filters .active");
+            if (active) {
+                active.classList.remove("active");
+            }
+            const reset = active === button;
+            if (!reset) {
+                button.classList.add("active");
+            }
+            const cards = section.querySelectorAll(".dish");
+            cards.forEach(function(card) {
+                const dish = getDish(card);
+                card.hidden = !reset && dish.kind !== button.dataset.kind;
             });
-            card.hidden = !wasActive && dish.kind !== button.dataset.kind;
-        }
+        });
     });
-}
+});

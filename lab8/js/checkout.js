@@ -1,57 +1,43 @@
-const selectedDishes = {
-    soup: null,
-    main: null,
-    salad: null,
-    drink: null,
-    dessert: null
-};
 const orderForm = document.getElementById("order-form");
 orderForm.noValidate = true;
 
 function updateOrder() {
     const container = document.getElementById("order-dishes");
-    container.replaceChildren();
+    container.textContent = "";
     let total = 0;
     for (const category in selectedDishes) {
         const dish = selectedDishes[category];
-        const emptyText = category === "main" ? "Не выбрано" : "Не выбран";
-        document.getElementById(`${category}-order`).textContent = dish
-            ? `${dish.name} ${dish.price} ₽` : emptyText;
-        document.getElementById(`${category}-input`).value = dish
-            ? dish.id : "";
-        if (dish) {
-            total += dish.price;
-            container.append(createDishCard(dish, "Удалить"));
+        const line = document.getElementById(category + "-order");
+        if (!dish) {
+            line.textContent = category === "main"
+                ? "Не выбрано" : "Не выбран";
+            continue;
         }
-    }
-    document.getElementById("empty-order").hidden =
-        container.children.length > 0;
-    document.getElementById("total-price").textContent = `${total} ₽`;
-}
-
-document.getElementById("order-dishes").addEventListener("click",
-    function(event) {
-        if (!event.target.matches("button[data-id]")) {
-            return;
-        }
-        const id = Number(event.target.dataset.id);
-        const dish = dishes.find(function(item) {
-            return item.id === id;
+        line.textContent = dish.name + " " + dish.price + " ₽";
+        total += dish.price;
+        const card = createDishCard(dish, "Удалить");
+        const button = card.querySelector("button");
+        button.addEventListener("click", function() {
+            selectedDishes[category] = null;
+            saveSelectedDishes();
+            updateOrder();
         });
-        selectedDishes[dish.category] = null;
-        saveSelectedDishes();
-        updateOrder();
-    });
+        container.append(card);
+    }
+    const empty = document.getElementById("empty-order");
+    empty.hidden = container.children.length > 0;
+    document.getElementById("total-price").textContent = total + " ₽";
+}
 
 orderForm.addEventListener("change", function() {
     prepareDeliveryTime(orderForm);
 });
 
 orderForm.addEventListener("reset", function() {
-    window.setTimeout(function() {
-        prepareDeliveryTime(orderForm);
-        updateOrder();
-    }, 0);
+    const time = orderForm.elements.delivery_time;
+    time.disabled = true;
+    time.required = false;
+    time.setCustomValidity("");
 });
 
 orderForm.addEventListener("submit", async function(event) {
@@ -65,19 +51,20 @@ orderForm.addEventListener("submit", async function(event) {
     if (!orderForm.reportValidity()) {
         return;
     }
-    const data = Object.fromEntries(new FormData(orderForm));
-    for (const field of orderForm.querySelectorAll('input[type="hidden"]')) {
-        if (field.value) {
-            data[field.name] = Number(field.value);
-        } else {
-            delete data[field.name];
+
+    const data = getDeliveryData(orderForm);
+    data.subscribe = orderForm.elements.subscribe.checked ? 1 : 0;
+    for (const category in selectedDishes) {
+        const dish = selectedDishes[category];
+        if (dish) {
+            const field = category === "main" ? "main_course" : category;
+            data[field + "_id"] = dish.id;
         }
     }
-    data.subscribe = orderForm.elements.subscribe.checked ? 1 : 0;
     const button = orderForm.querySelector('button[type="submit"]');
     button.disabled = true;
     try {
-        await requestOrders("POST", null, data);
+        await sendOrder(data);
         localStorage.removeItem(ORDER_STORAGE_KEY);
         for (const category in selectedDishes) {
             selectedDishes[category] = null;
@@ -87,16 +74,19 @@ orderForm.addEventListener("submit", async function(event) {
         showNotification("Заказ успешно оформлен");
     } catch (error) {
         showNotification(error.message);
-    } finally {
-        button.disabled = false;
     }
+    button.disabled = false;
 });
 
 prepareDeliveryTime(orderForm);
-loadDishes().then(function(data) {
-    if (data) {
+window.addEventListener("pageshow", async function() {
+    if (dishes.length === 0) {
+        const data = await loadDishes();
+        if (!data) {
+            return;
+        }
         dishes = data;
-        restoreSelectedDishes();
-        updateOrder();
     }
+    restoreSelectedDishes();
+    updateOrder();
 });

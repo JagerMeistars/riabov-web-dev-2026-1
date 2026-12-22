@@ -1,10 +1,8 @@
-const feedbackForm = document.getElementById("feedback-form");
-const feedbackResult = document.getElementById("feedback-result");
+const form = document.getElementById("feedback-form");
+form.querySelector("button").disabled = false;
 
-feedbackForm.addEventListener("submit", function (event) {
+form.addEventListener("submit", function(event) {
     event.preventDefault();
-    feedbackResult.textContent =
-        "Поля заполнены верно. Это учебная форма: сообщение не отправлено.";
+    document.getElementById("feedback-result").textContent =
+        "Поля заполнены верно. Сообщение не отправлено.";
 });
-
-feedbackForm.querySelector("button").disabled = false;

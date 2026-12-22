@@ -1,3 +1,11 @@
+const selectedDishes = {
+    soup: null,
+    main: null,
+    salad: null,
+    drink: null,
+    dessert: null
+};
+
 const ORDER_STORAGE_KEY = "food-construct-order";
 
 function restoreSelectedDishes() {
@@ -33,10 +41,3 @@ function saveSelectedDishes() {
         showNotification("Не удалось сохранить выбранные блюда");
     }
 }
-
-window.addEventListener("pageshow", function(event) {
-    if (event.persisted) {
-        restoreSelectedDishes();
-        updateOrder();
-    }
-});

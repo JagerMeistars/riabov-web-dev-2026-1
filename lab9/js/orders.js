@@ -2,7 +2,7 @@ let orders = [];
 const orderFields = ["soup_id", "main_course_id", "salad_id", "drink_id",
     "dessert_id"];
 const editFields = ["full_name", "email", "phone", "delivery_address",
-    "delivery_type", "delivery_time", "comment"];
+    "delivery_type", "comment"];
 const editForm = document.getElementById("edit-order-form");
 editForm.noValidate = true;
 
@@ -41,7 +41,7 @@ function getDeliveryText(order) {
 }
 
 function showComposition(order, container) {
-    container.replaceChildren();
+    container.textContent = "";
     let total = 0;
     for (const dish of getOrderDishes(order)) {
         const paragraph = document.createElement("p");
@@ -58,50 +58,9 @@ function showComposition(order, container) {
     container.append(price);
 }
 
-function renderOrders() {
-    const container = document.getElementById("orders-list");
-    container.replaceChildren();
-    orders.sort(function(first, second) {
-        return new Date(second.created_at) - new Date(first.created_at);
-    });
-    document.getElementById("orders-empty").hidden = orders.length > 0;
-    for (let index = 0; index < orders.length; index++) {
-        const order = orders[index];
-        const composition = getOrderDishes(order);
-        const names = composition.map(function(dish) {
-            return dish.name;
-        });
-        let total = 0;
-        for (const dish of composition) {
-            total += dish.price;
-        }
-        const row = document.createElement("tr");
-        const values = [index + 1, formatDate(order.created_at),
-            names.join(", "), `${total} ₽`, getDeliveryText(order)];
-        for (const value of values) {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            row.append(cell);
-        }
-        const actions = document.createElement("td");
-        const captions = {details: "Подробнее", edit: "Редактирование",
-            delete: "Удаление"};
-        for (const action in captions) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.textContent = captions[action];
-            button.dataset.action = action;
-            button.dataset.id = order.id;
-            actions.append(button);
-        }
-        row.append(actions);
-        container.append(row);
-    }
-}
-
 function showDetails(order) {
     const container = document.getElementById("details-content");
-    container.replaceChildren();
+    container.textContent = "";
     document.getElementById("details-created").textContent =
         formatDate(order.created_at);
     const fields = {
@@ -139,25 +98,64 @@ function showEdit(order) {
     dialog.showModal();
 }
 
-document.getElementById("orders-list").addEventListener("click",
-    function(event) {
-        if (!event.target.matches("button[data-action]")) {
-            return;
-        }
-        const id = Number(event.target.dataset.id);
-        const order = orders.find(function(item) {
-            return item.id === id;
-        });
-        if (event.target.dataset.action === "details") {
-            showDetails(order);
-        } else if (event.target.dataset.action === "edit") {
-            showEdit(order);
-        } else {
-            const dialog = document.getElementById("delete-dialog");
-            dialog.dataset.id = order.id;
-            dialog.showModal();
-        }
+function showOrderDialog(event) {
+    const button = event.currentTarget;
+    const id = Number(button.dataset.id);
+    const order = orders.find(function(item) {
+        return item.id === id;
     });
+
+    if (button.dataset.action === "details") {
+        showDetails(order);
+    } else if (button.dataset.action === "edit") {
+        showEdit(order);
+    } else {
+        const dialog = document.getElementById("delete-dialog");
+        dialog.dataset.id = id;
+        dialog.showModal();
+    }
+}
+
+function renderOrders() {
+    const container = document.getElementById("orders-list");
+    container.textContent = "";
+    orders.sort(function(first, second) {
+        return new Date(second.created_at) - new Date(first.created_at);
+    });
+    document.getElementById("orders-empty").hidden = orders.length > 0;
+    for (let index = 0; index < orders.length; index++) {
+        const order = orders[index];
+        const composition = getOrderDishes(order);
+        const names = [];
+        let total = 0;
+        for (const dish of composition) {
+            names.push(dish.name);
+            total += dish.price;
+        }
+        const row = document.createElement("tr");
+        const values = [index + 1, formatDate(order.created_at),
+            names.join(", "), `${total} ₽`, getDeliveryText(order)];
+        for (const value of values) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.append(cell);
+        }
+        const actions = document.createElement("td");
+        const captions = {details: "Подробнее", edit: "Редактирование",
+            delete: "Удаление"};
+        for (const action in captions) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = captions[action];
+            button.dataset.action = action;
+            button.dataset.id = order.id;
+            button.addEventListener("click", showOrderDialog);
+            actions.append(button);
+        }
+        row.append(actions);
+        container.append(row);
+    }
+}
 
 for (const button of document.querySelectorAll("[data-close]")) {
     button.addEventListener("click", function() {
@@ -177,15 +175,15 @@ editForm.addEventListener("submit", async function(event) {
     }
     const dialog = document.getElementById("edit-dialog");
     const id = Number(dialog.dataset.id);
-    const data = Object.fromEntries(new FormData(editForm));
+    const data = getDeliveryData(editForm);
     const button = editForm.querySelector('button[type="submit"]');
     button.disabled = true;
     try {
         const result = await requestOrders("PUT", id, data);
-        const order = orders.find(function(item) {
-            return item.id === id;
+        const index = orders.findIndex(function(order) {
+            return order.id === id;
         });
-        Object.assign(order, result);
+        orders[index] = result;
         renderOrders();
         dialog.close();
         showNotification("Заказ успешно изменён");
@@ -220,14 +218,15 @@ document.getElementById("confirm-delete").addEventListener("click",
 async function loadOrders() {
     try {
         const result = await requestOrders("GET", null);
-        if (!Array.isArray(result) || result.some(function(order) {
-            return !order || !Number.isInteger(order.id) ||
-                !Number.isFinite(Date.parse(order.created_at)) ||
-                !["now", "by_time"].includes(order.delivery_type) ||
-                (order.delivery_type === "by_time" &&
-                    typeof order.delivery_time !== "string");
-        })) {
+        if (!Array.isArray(result)) {
             throw new Error("Некорректный список заказов");
+        }
+        for (const order of result) {
+            if (!order || !Number.isInteger(order.id) || !order.created_at ||
+                !["now", "by_time"].includes(order.delivery_type) ||
+                (order.delivery_type === "by_time" && !order.delivery_time)) {
+                throw new Error("Некорректные данные заказа");
+            }
         }
         orders = result;
         renderOrders();
@@ -236,15 +235,13 @@ async function loadOrders() {
     }
 }
 
-loadDishes().then(function(data) {
-    if (data) {
+window.addEventListener("pageshow", async function() {
+    if (dishes.length === 0) {
+        const data = await loadDishes();
+        if (!data) {
+            return;
+        }
         dishes = data;
-        loadOrders();
     }
-});
-
-window.addEventListener("pageshow", function(event) {
-    if (event.persisted && dishes.length) {
-        loadOrders();
-    }
+    loadOrders();
 });

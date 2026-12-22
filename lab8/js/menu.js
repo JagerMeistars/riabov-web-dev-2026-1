@@ -17,7 +17,6 @@ function createDishCard(dish, buttonText) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = buttonText;
-    button.dataset.id = dish.id;
     card.append(image, price, name, count, button);
     return card;
 }
@@ -27,32 +26,42 @@ function renderDishes() {
         return first.name.localeCompare(second.name, "ru");
     });
 
-    for (const dish of dishes) {
+    dishes.forEach(function(dish) {
+        const section = document.querySelector(
+            `[data-category="${dish.category}"]`);
+        const container = section.querySelector(".dishes");
         const card = createDishCard(dish, "Добавить");
-        const selector = `[data-category="${dish.category}"] .dishes`;
-        const container = document.querySelector(selector);
-        const active = container.parentElement.querySelector(
-            ".filters .active");
-        card.hidden = Boolean(active && active.dataset.kind !== dish.kind);
+        const active = section.querySelector(".filters .active");
+        if (active && active.dataset.kind !== dish.kind) {
+            card.hidden = true;
+        }
         container.append(card);
-    }
-}
-
-for (const button of document.querySelectorAll(".filters button")) {
-    button.addEventListener("click", function() {
-        const section = button.closest(".menu-section");
-        const wasActive = button.classList.contains("active");
-        for (const filter of section.querySelectorAll(".filters button")) {
-            filter.classList.remove("active");
-        }
-        if (!wasActive) {
-            button.classList.add("active");
-        }
-        for (const card of section.querySelectorAll(".dish")) {
-            const dish = dishes.find(function(item) {
-                return item.keyword === card.dataset.dish;
-            });
-            card.hidden = !wasActive && dish.kind !== button.dataset.kind;
-        }
     });
 }
+
+function getDish(card) {
+    return dishes.find(function(dish) {
+        return dish.keyword === card.dataset.dish;
+    });
+}
+
+document.querySelectorAll(".menu-section").forEach(function(section) {
+    const buttons = section.querySelectorAll(".filters button");
+    buttons.forEach(function(button) {
+        button.addEventListener("click", function() {
+            const active = section.querySelector(".filters .active");
+            if (active) {
+                active.classList.remove("active");
+            }
+            const reset = active === button;
+            if (!reset) {
+                button.classList.add("active");
+            }
+            const cards = section.querySelectorAll(".dish");
+            cards.forEach(function(card) {
+                const dish = getDish(card);
+                card.hidden = !reset && dish.kind !== button.dataset.kind;
+            });
+        });
+    });
+});

@@ -27,10 +27,10 @@ function showNotification(message) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "Окей";
-    button.addEventListener("click", function () {
+    button.addEventListener("click", function() {
         dialog.close();
     });
-    dialog.addEventListener("close", function () {
+    dialog.addEventListener("close", function() {
         dialog.remove();
     });
     dialog.append(text, button);
@@ -43,9 +43,25 @@ function prepareDeliveryTime(form) {
     const byTime = form.elements.delivery_type.value === "by_time";
     time.disabled = !byTime;
     time.required = byTime;
-    const now = new Date();
-    const currentTime = String(now.getHours()).padStart(2, "0") + ":" +
-        String(now.getMinutes()).padStart(2, "0");
-    time.setCustomValidity(byTime && time.value && time.value < currentTime
-        ? "Время доставки не должно быть раньше текущего времени" : "");
+    time.setCustomValidity("");
+    const now = new Date().toTimeString().slice(0, 5);
+    if (byTime && time.value && time.value < now) {
+        time.setCustomValidity("Укажите время не раньше текущего");
+    }
+}
+
+function getDeliveryData(form) {
+    const fields = form.elements;
+    const data = {
+        full_name: fields.full_name.value,
+        email: fields.email.value,
+        phone: fields.phone.value,
+        delivery_address: fields.delivery_address.value,
+        delivery_type: fields.delivery_type.value,
+        comment: fields.comment.value
+    };
+    if (data.delivery_type === "by_time") {
+        data.delivery_time = fields.delivery_time.value;
+    }
+    return data;
 }

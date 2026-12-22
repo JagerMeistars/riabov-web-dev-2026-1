@@ -1,6 +1,5 @@
-// Пустой адрес означает, что сайт и API работают на одном сервере.
 const API_URL = "";
-const API_KEY = "demo"; // Тестовый идентификатор для эмулятора
+const API_KEY = "demo";
 let dishes = [];
 
 async function loadDishes() {
@@ -11,20 +10,18 @@ async function loadDishes() {
         }
         const data = await response.json();
         if (!Array.isArray(data)) {
-            throw new Error("Некорректный ответ сервера");
+            throw new Error("Неверный формат меню");
         }
         const categories = ["soup", "main", "salad", "drink", "dessert"];
         for (const dish of data) {
             if (dish.category === "main-course") {
                 dish.category = "main";
-            }
-            if (dish.category === "beverages") {
+            } else if (dish.category === "beverages") {
                 dish.category = "drink";
             }
-            if (!Number.isInteger(dish.id) ||
-                !categories.includes(dish.category) ||
-                !dish.keyword || !dish.name || !dish.image ||
-                !dish.kind || !dish.count || !Number.isFinite(dish.price)) {
+            if (!categories.includes(dish.category) || !dish.keyword ||
+                !dish.name || !dish.image || !dish.kind || !dish.count ||
+                !Number.isFinite(dish.price) || !Number.isInteger(dish.id)) {
                 throw new Error("Ошибка в данных блюда");
             }
             const image = new URL(dish.image, API_URL || location.origin);
@@ -54,16 +51,19 @@ async function requestOrders(method, id, data) {
         response = await fetch(url, options);
         result = await response.json();
     } catch {
-        throw new Error("Не удалось связаться с сервисом заказов");
+        throw new Error("Не удалось получить ответ сервера");
     }
-    if (!result || typeof result !== "object") {
-        throw new Error("Некорректный ответ сервиса заказов");
+    if (!result) {
+        throw new Error("Нет ответа с данными заказа");
     }
     if (!response.ok || result.error) {
-        throw new Error(result.error || "Не удалось выполнить запрос");
+        throw new Error(result.error || "Ошибка при работе с заказами");
     }
     if (method === "POST" && !Number.isInteger(result.id)) {
         throw new Error("Сервер не подтвердил создание заказа");
+    }
+    if (id !== null && result.id !== id) {
+        throw new Error("Сервер не подтвердил изменение заказа");
     }
     return result;
 }

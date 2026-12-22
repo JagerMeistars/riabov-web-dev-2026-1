@@ -27,10 +27,10 @@ function showNotification(message) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "Окей";
-    button.addEventListener("click", function () {
+    button.addEventListener("click", function() {
         dialog.close();
     });
-    dialog.addEventListener("close", function () {
+    dialog.addEventListener("close", function() {
         dialog.remove();
     });
     dialog.append(text, button);

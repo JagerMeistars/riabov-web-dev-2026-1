@@ -1,4 +1,3 @@
-// Пустой адрес означает, что сайт и API работают на одном сервере.
 const API_URL = "";
 let dishes = [];
 
@@ -10,19 +9,18 @@ async function loadDishes() {
         }
         const data = await response.json();
         if (!Array.isArray(data)) {
-            throw new Error("Некорректный ответ сервера");
+            throw new Error("Неверный формат меню");
         }
         const categories = ["soup", "main", "salad", "drink", "dessert"];
         for (const dish of data) {
             if (dish.category === "main-course") {
                 dish.category = "main";
-            }
-            if (dish.category === "beverages") {
+            } else if (dish.category === "beverages") {
                 dish.category = "drink";
             }
-            if (!categories.includes(dish.category) ||
-                !dish.keyword || !dish.name || !dish.image ||
-                !dish.kind || !dish.count || !Number.isFinite(dish.price)) {
+            if (!categories.includes(dish.category) || !dish.keyword ||
+                !dish.name || !dish.image || !dish.kind || !dish.count ||
+                !Number.isFinite(dish.price)) {
                 throw new Error("Ошибка в данных блюда");
             }
             const image = new URL(dish.image, API_URL || location.origin);
